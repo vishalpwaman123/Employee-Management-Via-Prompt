@@ -1,0 +1,72 @@
+<div class="container">
+  <div class="header">
+    <h1>{{ isEditMode ? 'Edit Employee' : 'Add New Employee' }}</h1>
+    <a routerLink="/employees" class="btn btn-secondary">Back to List</a>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading && isEditMode" class="loading">
+    Loading employee...
+  </div>
+
+  <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading || !isEditMode">
+    <div class="form-group">
+      <label for="name">Name <span class="required">*</span></label>
+      <input
+        type="text"
+        id="name"
+        formControlName="name"
+        class="form-control"
+        [class.is-invalid]="name?.invalid && name?.touched"
+        placeholder="Enter employee name"
+      />
+      <div *ngIf="name?.invalid && name?.touched" class="invalid-feedback">
+        <div *ngIf="name?.errors?.['required']">Name is required</div>
+        <div *ngIf="name?.errors?.['maxlength']">Name cannot exceed 100 characters</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email <span class="required">*</span></label>
+      <input
+        type="email"
+        id="email"
+        formControlName="email"
+        class="form-control"
+        [class.is-invalid]="email?.invalid && email?.touched"
+        placeholder="Enter email address"
+      />
+      <div *ngIf="email?.invalid && email?.touched" class="invalid-feedback">
+        <div *ngIf="email?.errors?.['required']">Email is required</div>
+        <div *ngIf="email?.errors?.['email']">Invalid email format</div>
+        <div *ngIf="email?.errors?.['maxlength']">Email cannot exceed 100 characters</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="department">Department</label>
+      <input
+        type="text"
+        id="department"
+        formControlName="department"
+        class="form-control"
+        [class.is-invalid]="department?.invalid && department?.touched"
+        placeholder="Enter department"
+      />
+      <div *ngIf="department?.invalid && department?.touched" class="invalid-feedback">
+        <div *ngIf="department?.errors?.['maxlength']">Department cannot exceed 50 characters</div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading || employeeForm.invalid">
+        {{ isLoading ? 'Saving...' : (isEditMode ? 'Update Employee' : 'Create Employee') }}
+      </button>
+      <a routerLink="/employees" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+

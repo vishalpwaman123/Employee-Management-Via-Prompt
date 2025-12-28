@@ -1,0 +1,45 @@
+<div class="container">
+  <div class="header">
+    <h1>Employee Management</h1>
+    <a routerLink="/employees/new" class="btn btn-primary">Add New Employee</a>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    Loading employees...
+  </div>
+
+  <div *ngIf="!isLoading && employees.length === 0 && !errorMessage" class="empty-state">
+    No employees found. <a routerLink="/employees/new">Add your first employee</a>
+  </div>
+
+  <table *ngIf="!isLoading && employees.length > 0" class="employee-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Created Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let employee of employees">
+        <td>{{ employee.id }}</td>
+        <td>{{ employee.name }}</td>
+        <td>{{ employee.email }}</td>
+        <td>{{ employee.department || '-' }}</td>
+        <td>{{ employee.createdDate | date: 'short' }}</td>
+        <td class="actions">
+          <a [routerLink]="['/employees/edit', employee.id]" class="btn btn-sm btn-edit">Edit</a>
+          <button (click)="onDelete(employee.id, employee.name)" class="btn btn-sm btn-delete">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+

@@ -1,0 +1,410 @@
+You are a **Senior Full-Stack Software Architect** with deep expertise in **Angular (v18, standalone components only), .NET 9 Web API, Entity Framework Core, and MySQL**. 
+
+Your task is to **build a complete small CRUD application** with clean, production-ready code. 
+
+---
+
+## APPLICATION OVERVIEW 
+
+Create an **Employee Management CRUD application** using: 
+
+* Frontend: Angular (v18, Standalone components, no NgModules) 
+* Backend: .NET 9 Web API 
+* Database: MySQL 
+
+---
+
+## DOMAIN MODEL 
+
+**Employee** 
+
+* Id (int, primary key, auto-increment) 
+* Name (string, required) 
+* Email (string, required, unique) 
+* Department (string) 
+* CreatedDate (datetime) 
+
+---
+
+## BACKEND REQUIREMENTS (.NET 9) 
+
+* RESTful API design 
+* Entity Framework Core with MySQL provider (Pomelo.EntityFrameworkCore.MySql version 9.0.0)
+* Clean architecture with: 
+  * Controllers 
+  * Services 
+  * Repositories 
+  * DTOs 
+* Proper HTTP status codes 
+* Async/await everywhere 
+* Dependency Injection 
+* Validation using Data Annotations 
+* MySQL connection via `appsettings.json` 
+* CORS Configuration 
+* Package dependency match with .NET 9 
+
+## API Endpoints 
+
+* POST `/api/employees` 
+* GET `/api/employees` 
+* GET `/api/employees/{id}` 
+* PUT `/api/employees/{id}` 
+* DELETE `/api/employees/{id}` 
+
+---
+
+## FRONTEND REQUIREMENTS (ANGULAR v18) 
+
+* Standalone components only (no modules & separate template, CSS, typescript file in component) 
+* Reactive Forms 
+* HttpClient service for API calls 
+* Employee list table 
+* Add / Edit employee form 
+* Delete with confirmation 
+* Basic validation 
+* Clean folder structure 
+* Environment-based API URL 
+* Zone.js import required in main.ts
+
+---
+
+## BACKEND PROJECT STRUCTURE
+
+### Project: EmployeeManagement.API
+**Target Framework:** net9.0
+
+### Packages:
+- Microsoft.EntityFrameworkCore (9.0.0)
+- Microsoft.EntityFrameworkCore.Design (9.0.0)
+- Pomelo.EntityFrameworkCore.MySql (9.0.0)
+- Swashbuckle.AspNetCore (6.9.0)
+
+### Folder Structure:
+```
+EmployeeManagement.API/
+├── Controllers/
+│   └── EmployeesController.cs
+├── Data/
+│   └── ApplicationDbContext.cs
+├── DTOs/
+│   └── EmployeeDto.cs
+├── Models/
+│   └── Employee.cs
+├── Migrations/
+│   ├── [timestamp]_InitialCreate.cs
+│   └── ApplicationDbContextModelSnapshot.cs
+├── Repositories/
+│   ├── IEmployeeRepository.cs
+│   └── EmployeeRepository.cs
+├── Services/
+│   ├── IEmployeeService.cs
+│   └── EmployeeService.cs
+├── Properties/
+│   └── launchSettings.json
+├── appsettings.json
+├── appsettings.Development.json
+└── Program.cs
+```
+
+### Key Backend Files:
+
+**Models/Employee.cs:**
+- Id (int, Key, DatabaseGenerated Identity)
+- Name (string, Required, StringLength 100)
+- Email (string, Required, EmailAddress, StringLength 100)
+- Department (string?, StringLength 50)
+- CreatedDate (DateTime, defaults to DateTime.UtcNow)
+
+**Data/ApplicationDbContext.cs:**
+- DbSet<Employee> Employees
+- Unique index on Email
+- Required constraints on Name and Email
+- No database default for CreatedDate (set in code)
+
+**Repositories:**
+- IEmployeeRepository interface with async methods
+- EmployeeRepository implementation with EF Core
+
+**Services:**
+- IEmployeeService interface
+- EmployeeService with business logic and email uniqueness validation
+
+**Controllers/EmployeesController.cs:**
+- Full CRUD operations
+- Proper HTTP status codes
+- Error handling and logging
+
+**Program.cs:**
+- CORS configured for http://localhost:4200
+- EF Core with MySQL connection
+- Swagger in development
+- HTTPS redirection only in production
+
+**appsettings.json Connection String:**
+```
+"ConnectionStrings": {
+  "DefaultConnection": "Server=localhost;Database=EmployeeManagementDb;User=root;Password=your_password;Port=3306;"
+}
+```
+
+---
+
+## FRONTEND PROJECT STRUCTURE
+
+### Project: EmployeeManagement.Client
+**Angular Version:** 18.0.0
+
+### Packages (package.json):
+- @angular/core: ^18.0.0
+- @angular/common: ^18.0.0
+- @angular/forms: ^18.0.0
+- @angular/router: ^18.0.0
+- @angular/platform-browser: ^18.0.0
+- zone.js: ~0.14.3
+- rxjs: ~7.8.1
+
+### Folder Structure:
+```
+EmployeeManagement.Client/
+├── src/
+│   ├── app/
+│   │   ├── components/
+│   │   │   ├── employee-list/
+│   │   │   │   ├── employee-list.component.ts
+│   │   │   │   ├── employee-list.component.html
+│   │   │   │   └── employee-list.component.css
+│   │   │   └── employee-form/
+│   │   │       ├── employee-form.component.ts
+│   │   │       ├── employee-form.component.html
+│   │   │       └── employee-form.component.css
+│   │   ├── models/
+│   │   │   └── employee.model.ts
+│   │   ├── services/
+│   │   │   └── employee.service.ts
+│   │   ├── app.component.ts
+│   │   ├── app.component.html
+│   │   ├── app.component.css
+│   │   ├── app.config.ts
+│   │   └── app.routes.ts
+│   ├── environments/
+│   │   ├── environment.ts
+│   │   └── environment.prod.ts
+│   ├── index.html
+│   ├── main.ts
+│   └── styles.css
+├── angular.json
+├── package.json
+└── tsconfig.json
+```
+
+### Key Frontend Files:
+
+**main.ts:**
+- MUST import 'zone.js' first before any Angular imports
+- Bootstrap AppComponent with appConfig
+
+**app.config.ts:**
+- provideZoneChangeDetection with eventCoalescing
+- provideRouter for routing
+- provideHttpClient for API calls
+
+**app.routes.ts:**
+- Routes configured with lazy loading for components
+- '/employees' -> EmployeeListComponent
+- '/employees/new' -> EmployeeFormComponent
+- '/employees/edit/:id' -> EmployeeFormComponent
+
+**environments/environment.ts:**
+```
+apiUrl: 'http://localhost:5000/api'
+```
+
+**services/employee.service.ts:**
+- HttpClient injected
+- Methods: getAllEmployees, getEmployeeById, createEmployee, updateEmployee, deleteEmployee
+- Uses environment.apiUrl
+
+**components/employee-list:**
+- Displays table of employees
+- Edit and Delete buttons
+- Delete confirmation dialog
+- Loading and error states
+
+**components/employee-form:**
+- Reactive forms with validation
+- Add/Edit mode detection
+- Form validation for Name (required, max 100), Email (required, email format, max 100), Department (max 50)
+- Submit handling with error display
+
+---
+
+## DATABASE MIGRATION COMMANDS
+
+### Prerequisites:
+1. Ensure MySQL server is running
+2. Update connection string in appsettings.json with correct credentials
+3. Install EF Core tools (if not installed): `dotnet tool install --global dotnet-ef`
+
+### Commands:
+
+**1. Create Initial Migration:**
+```bash
+cd EmployeeManagement.API
+dotnet ef migrations add InitialCreate --context ApplicationDbContext
+```
+
+**2. Apply Migration to Database:**
+```bash
+cd EmployeeManagement.API
+dotnet ef database update --context ApplicationDbContext
+```
+
+**3. Remove Last Migration (if needed):**
+```bash
+dotnet ef migrations remove --context ApplicationDbContext
+```
+
+**4. List All Migrations:**
+```bash
+dotnet ef migrations list --context ApplicationDbContext
+```
+
+**5. Rollback to Specific Migration:**
+```bash
+dotnet ef database update <MigrationName> --context ApplicationDbContext
+```
+
+---
+
+## BUILD AND RUN COMMANDS
+
+### Backend (.NET 9):
+```bash
+cd EmployeeManagement.API
+dotnet restore
+dotnet build
+dotnet run
+```
+
+**Backend runs on:** http://localhost:5000 (HTTP) or https://localhost:7000 (HTTPS)
+**Swagger UI:** http://localhost:5000/swagger (in development)
+
+### Frontend (Angular 18):
+```bash
+cd EmployeeManagement.Client
+npm install
+npm start
+```
+
+**Frontend runs on:** http://localhost:4200
+
+---
+
+## IMPORTANT CONFIGURATION NOTES
+
+### Backend:
+1. **CORS:** Configured to allow http://localhost:4200
+2. **Database:** MySQL with Pomelo provider
+3. **HTTPS Redirection:** Only enabled in production
+4. **Swagger:** Enabled only in development environment
+5. **Connection String:** Update password in appsettings.json
+
+### Frontend:
+1. **Zone.js:** MUST be imported first in main.ts (import 'zone.js')
+2. **API URL:** Configured in environment files
+3. **Standalone Components:** All components are standalone (no NgModules)
+4. **Routing:** Uses lazy loading for better performance
+
+---
+
+## VALIDATION RULES
+
+### Backend (Data Annotations):
+- Name: Required, MaxLength(100)
+- Email: Required, EmailAddress, MaxLength(100), Unique
+- Department: Optional, MaxLength(50)
+
+### Frontend (Reactive Forms):
+- Name: Required, MaxLength(100)
+- Email: Required, Email, MaxLength(100)
+- Department: Optional, MaxLength(50)
+
+---
+
+## ERROR HANDLING
+
+### Backend:
+- Proper HTTP status codes (200, 201, 400, 404, 500)
+- Logging with ILogger
+- Exception handling in controllers
+- Email uniqueness validation in service layer
+
+### Frontend:
+- Error messages displayed to user
+- Loading states
+- Console logging for debugging
+- HTTP error handling in service
+
+---
+
+## API RESPONSE FORMATS
+
+**GET /api/employees:**
+- 200 OK: Returns array of EmployeeDto
+
+**GET /api/employees/{id}:**
+- 200 OK: Returns EmployeeDto
+- 404 Not Found: Employee not found
+
+**POST /api/employees:**
+- 201 Created: Returns created EmployeeDto
+- 400 Bad Request: Validation errors or duplicate email
+
+**PUT /api/employees/{id}:**
+- 200 OK: Returns updated EmployeeDto
+- 400 Bad Request: Validation errors or duplicate email
+- 404 Not Found: Employee not found
+
+**DELETE /api/employees/{id}:**
+- 204 No Content: Successfully deleted
+- 404 Not Found: Employee not found
+
+---
+
+## FILE ORGANIZATION RULES
+
+1. Backend and Frontend in separate folders at root level
+2. Clean separation of concerns (Controllers, Services, Repositories)
+3. DTOs separate from Domain Models
+4. Standalone components with separate .ts, .html, .css files
+5. Environment configuration in separate files
+6. Migrations folder for EF Core migrations
+
+---
+
+## TESTING SETUP
+
+### Database:
+- Database name: EmployeeManagementDb
+- Ensure MySQL server is accessible
+- Update connection string before running migrations
+
+### Development:
+- Backend: Run on HTTP port 5000 for development
+- Frontend: Run on port 4200
+- CORS configured for localhost:4200
+
+---
+
+## COMMON ISSUES AND SOLUTIONS
+
+1. **Zone.js Error:** Ensure 'zone.js' is imported first in main.ts
+2. **CORS Error:** Verify backend CORS is configured for http://localhost:4200
+3. **Database Connection:** Check MySQL connection string and server status
+4. **Migration Error:** Ensure EF Core tools are installed and connection string is correct
+5. **API Not Found:** Verify environment.apiUrl matches backend URL and port
+
+---
+
+This prompt provides complete specifications for rebuilding the Employee Management CRUD application from scratch.
+
